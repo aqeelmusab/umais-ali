@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Umais Ali: SEO Executive portfolio (Astro + Svelte 5 + Tailwind CSS 4).",
-  "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
+  "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
   "engines": {
     "node": ">=24.0.0 <25.0.0"
   },
@@ -18,12 +18,14 @@
     "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
     "test": "tsx --import ./tests/support/register-loaders.mjs --test tests/**/*.test.ts",
     "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
     "test:e2e:update": "playwright test --update-snapshots",
     "lint": "biome check .",
     "audit": "pnpm audit --audit-level high",
     "fix": "biome check --write .",
     "format": "biome format --write .",
-    "verify": "pnpm run sync && pnpm run typecheck && pnpm run test && pnpm run lint && pnpm run build",
+    "verify:quick": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "verify": "pnpm run verify:quick && pnpm run test:e2e:install && pnpm run test:e2e",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
@@ -35,17 +37,17 @@
     "@types/node": "24.19.4",
     "astro": "7.4.14",
     "dotenv": "18.0.10",
-    "motion": "14.14.0",
-    "resend": "6.41.0",
+    "motion": "15.0.1",
+    "resend": "6.42.0",
     "satori": "0.64.3",
-    "svelte": "5.59.2",
+    "svelte": "5.60.2",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "wawoff2": "2.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.2",
     "simple-git-hooks": "2.14.0",
     "tsx": "4.23.15"

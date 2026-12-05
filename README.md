@@ -1,23 +1,20 @@
 # Umais Ali Portfolio
 
-A client portfolio site for Umais Ali, an SEO Executive. It is a highly optimized static site built with Astro, Svelte 5 islands, TypeScript, Tailwind CSS 4, and Motion.
+A portfolio and services site for Umais Ali, an SEO Executive. It is built with Astro, Svelte 5, TypeScript, Tailwind CSS 4, and Motion, with a focus on fast delivery and search visibility.
 
-All content pages are prerendered and served from the edge. The only server-side behavior is a single on-demand serverless endpoint for contact form submissions.
+The home page, service pages, project case studies, 404 page, and Open Graph image are generated at build time. The only on-demand server behavior is `POST /api/contact`.
 
 ## Features
 
-- Responsive, high performance portfolio landing page
-- Fully pre-rendered static routes with Astro layouts, pages, and components
-- Progressive enhancement Svelte 5 island for accessible, stateful project dialogs and URL/history synchronization
-- Independent static project detail routes for strong SEO coverage
-- Contact form validation, honeypot field, and exact Origin/Referer CSRF check
-- Outbound email through Resend, including dashboard templates when configured
-- Per-IP rate limiting on the form submissions
-- Vercel Web Analytics and Speed Insights when deployed
-- Edge-native security headers and Content Security Policy configured in `vercel.json`
-- Native browser scripts for frictionless theme persistence and sticky layouts
-- Tailwind CSS v4 Vite compilation integration
-- Fast, lightweight tests with Node's built-in test runner and `tsx`
+- Responsive portfolio with work, services, about, testimonials, FAQ, and contact sections
+- Pre-rendered service pages and project case studies with canonical metadata and structured data
+- Progressive enhancement Svelte island for project dialogs and URL/history synchronization
+- Contact validation, honeypot protection, origin checks, and per-IP rate limiting
+- Contact email delivery through Resend, with optional published dashboard templates
+- Generated Open Graph image using Satori and Resvg
+- Security headers and Content Security Policy configured in `vercel.json`
+- Theme persistence and page interactions handled by lightweight browser scripts
+- Unit and endpoint tests with Node's test runner, plus Playwright end-to-end tests
 
 ## Tech Stack
 
@@ -32,25 +29,29 @@ All content pages are prerendered and served from the edge. The only server-side
 ## Project Structure
 
 ```text
-astro.config.ts               Astro project & integration settings
-svelte.config.js              Svelte compilation parameters
-vercel.json                   Vercel security headers and config
-src/layouts/BaseLayout.astro  Central Astro document wrapper and metadata
-src/components/layout/        Reusable head, footer, icon, and logo Astro snippets
-src/components/sections/      Individual landing page blocks
-src/components/islands/       Svelte client islands (ProjectDialog)
-src/pages/                    Astro pre-rendered structural pages and API endpoints
-src/pages/api/contact.ts      On-demand serverless contact submission endpoint
-src/pages/og-image.png.ts     Static pre-rendered OG image builder (Satori + Resvg)
-src/scripts/                  Lightweight typescript client behaviors
-src/data/                     Site and project structured data
-tests/                        Instant native Node test suite (unit and endpoint checks)
+astro.config.ts                  Astro, Svelte, sitemap, and Vercel configuration
+svelte.config.js                 Svelte compiler options
+vercel.json                      Build settings, security headers, and cache policy
+src/layouts/BaseLayout.astro     Shared document layout and metadata
+src/components/layout/           Header, footer, logo, icon, and scroll controls
+src/components/sections/         Home page sections
+src/components/islands/          Svelte project dialog island
+src/pages/index.astro            Portfolio landing page
+src/pages/services/              Service index and generated service detail pages
+src/pages/projects/[slug].astro  Generated project case studies
+src/pages/api/contact.ts         On-demand contact form endpoint
+src/pages/og-image.png.ts        Generated Open Graph image route
+src/data/site.ts                 Site, navigation, and service content
+src/data/projects.ts             Project case study content
+src/lib/seo/                     Structured data helpers
+src/scripts/                     Browser-side interactions and animations
+tests/                           Unit, endpoint, and Playwright end-to-end tests
 ```
 
 ## Requirements
 
 - Node.js 24.x (see `.nvmrc`)
-- pnpm: use the version pinned in `package.json` (`pnpm@12.25.1`)
+- pnpm 12.26.0 (pinned in `package.json`)
 
 ## Local Setup
 
@@ -76,14 +77,14 @@ Edit `.env` with the values you need for contact email to send.
 
 ## Environment Variables
 
-Required for production contact delivery:
+Set these in the deployment environment to enable contact email delivery:
 
 ```env
 RESEND_API_KEY=
 CONTACT_TO=
 ```
 
-Optional:
+Optional contact and rate-limit settings:
 
 ```env
 CONTACT_FROM=
@@ -93,13 +94,13 @@ CONTACT_RATE_WINDOW_MS=600000
 CONTACT_RATE_MAX=5
 ```
 
-Local defaults:
+The app defaults to development mode locally:
 
 ```env
 NODE_ENV=development
 ```
 
-Vercel sets `NODE_ENV` for you.
+Vercel sets `NODE_ENV` for deployed environments. Without `RESEND_API_KEY` or `CONTACT_TO`, contact submissions do not send email.
 
 ### Resend Template
 
@@ -136,7 +137,13 @@ Default URL: `http://localhost:4321`.
 
 ### Before You Push
 
-Run the verification pipeline before pushing:
+Run the fast verification pipeline before pushing:
+
+```bash
+pnpm run verify:quick
+```
+
+Run the full pipeline (fast checks plus Playwright e2e) before a release:
 
 ```bash
 pnpm run verify
@@ -149,14 +156,14 @@ pnpm run build
 pnpm run preview
 ```
 
-`verify` runs Astro sync, typecheck (including tests), Node unit & endpoint tests, Biome linting, and Astro production compilation in one go.
+`verify:quick` runs Biome linting, typecheck (`astro check`, which also runs `astro sync`, plus the test typecheck), unit and endpoint tests, and the Astro production build. `verify` runs `verify:quick`, installs the Playwright Chromium browser if needed, then runs the end-to-end suite.
 
 ### End-to-End Tests
 
-Install the Playwright Chromium browser once:
+Install the Playwright Chromium browser:
 
 ```bash
-pnpm exec playwright install chromium
+pnpm run test:e2e:install
 ```
 
 Then run the browser tests:
@@ -167,26 +174,26 @@ pnpm run test:e2e
 
 ## Push and CI
 
-1. **Pre-push hook:** `simple-git-hooks` runs on push. It checks lockfile consistency, then runs `pnpm run typecheck` and `pnpm run test`.
-2. **GitHub Actions:** The `verify` workflow runs on pushes and PRs to `main` with Node 24. It installs dependencies, then runs `pnpm run verify`. A separate `e2e` job runs Playwright Chromium tests after `verify` passes. Dependency vulnerability coverage comes from Dependabot security updates and CodeQL, not `pnpm audit`.
+1. **Pre-push hook:** `simple-git-hooks` checks lockfile consistency, then runs typecheck and unit/endpoint tests.
+2. **GitHub Actions:** The `verify` workflow runs on pushes and pull requests to `main` with Node 24. The `verify` job installs dependencies and runs `pnpm run verify:quick`. A dependent `e2e` job installs Chromium and runs Playwright tests.
 
 ## Deployment
 
-The site is deployed on Vercel. CI and deployment are separate concerns. Astro's Vercel adapter generates the prerendered assets and serverless endpoint automatically.
+The site is deployed on Vercel using Astro's Vercel adapter. Vercel installs dependencies with the frozen pnpm lockfile and runs `pnpm run build`. The adapter serves the prerendered pages and runs the contact endpoint on demand. Security headers and cache policies are defined in `vercel.json`.
 
 ## Content Updates
 
 Most copy and structured content lives in:
 
-- `src/data/site.ts`
-- `src/data/projects.ts`
+- `src/data/site.ts`: home page, navigation, and service content
+- `src/data/projects.ts`: project case study content
 
-After editing data or stylesheet classes, run `pnpm run verify` to test.
+After content or code changes, run `pnpm run verify:quick`. Run `pnpm run verify` when you also need to validate browser flows.
 
 ## Security Notes
 
-- Security headers and a strict Content Security Policy are served directly from the Vercel CDN layer via `vercel.json` for ultimate edge speed.
+- Security headers and Content Security Policy are configured in `vercel.json`.
 - The contact endpoint is protected by a honeypot field (`website`), per-IP rate limiting, a stateless CSRF check on `Origin` and `Referer`, and server-side validation.
 - User-supplied email content is escaped before going into the inline HTML fallback. Header values are stripped of CR/LF and length-capped.
-- `sendContactEmail` no-ops (returns `skipped`) when `RESEND_API_KEY`/`CONTACT_TO` are unset, which is what keeps CI from sending real email.
-- `tests/server.test.ts` and `tests/email.test.ts` stub the Resend fetch path, so local `pnpm run test` and `pnpm run verify` do not send live email even if your `.env` contains real Resend credentials.
+- `sendContactEmail` skips delivery when `RESEND_API_KEY` or `CONTACT_TO` is unset.
+- Contact and email tests stub the Resend fetch path, so the test suite does not send live email even when `.env` contains real Resend credentials.
