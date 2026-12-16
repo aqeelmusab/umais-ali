@@ -29,16 +29,16 @@
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7",
-    "@astrojs/svelte": "9.1.6",
-    "@astrojs/vercel": "12.0.0",
+    "@astrojs/sitemap": "3.7.8",
+    "@astrojs/svelte": "9.1.7",
+    "@astrojs/vercel": "12.0.1",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
-    "@types/node": "24.19.4",
-    "astro": "7.4.14",
+    "@types/node": "24.19.5",
+    "astro": "7.5.1",
     "dotenv": "18.0.10",
-    "motion": "15.0.1",
-    "resend": "6.42.0",
+    "motion": "15.0.2",
+    "resend": "6.44.0",
     "satori": "0.64.3",
     "svelte": "5.60.2",
     "tailwindcss": "4.3.5",
@@ -47,10 +47,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@biomejs/biome": "2.6.10",
-    "@playwright/test": "1.65.2",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
     "simple-git-hooks": "2.14.0",
-    "tsx": "4.23.15"
+    "tsx": "4.23.16"
   },
   "simple-git-hooks": {
     "pre-push": "(pnpm install --frozen-lockfile --lockfile-only || (echo 'Lockfile out of sync. Run pnpm install.' && exit 1)) && pnpm run typecheck && pnpm run test"
