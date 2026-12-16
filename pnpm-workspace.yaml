@@ -9,6 +9,10 @@ packages:
 # transitively by vite (via astro/@astrojs/svelte/@tailwindcss/vite).
 # Force the patched postcss (arbitrary .map file disclosure via
 # sourceMappingURL), pulled in transitively by vite.
+# Pin the emnapi runtime astro2tsx resolves against. The astro compiler
+# wasm binding pulls the 2.0.0 beta runtime, and pnpm otherwise dedupes
+# astro2tsx onto it while its core stays on 1.11.3, which crashes
+# astro check. Drop this once astro2tsx moves to the matching core.
 # Force the patched fast-uri (host confusion via backslash authority
 # delimiter), pulled in transitively by @astrojs/check -> yaml-language-server -> ajv.
 overrides:
@@ -17,6 +21,7 @@ overrides:
   nanoid: "6.0.2"
   postcss: "8.5.34"
   fast-uri: "4.2.4"
+  "@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime": "1.11.3"
 
 allowBuilds:
   "@biomejs/biome": true
